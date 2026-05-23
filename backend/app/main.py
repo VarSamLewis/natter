@@ -3,8 +3,11 @@ import logging
 from contextlib import asynccontextmanager
 from collections.abc import AsyncGenerator
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.database import init_db
@@ -81,3 +84,15 @@ app.include_router(history.router, prefix="/api/v1")
 @app.get("/health", tags=["health"])
 async def health() -> dict[str, str]:
     return {"status": "ok", "version": settings.version}
+
+
+# ---------------------------------------------------------------------------
+# Serve built frontend (must be last — catches all remaining routes)
+# ---------------------------------------------------------------------------
+
+frontend_dir = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if frontend_dir.is_dir():
+    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
+    logger.info("Serving frontend from %s", frontend_dir)
+else:
+    logger.warning("Frontend dist not found at %s — API-only mode.", frontend_dir)

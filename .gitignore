@@ -25,5 +25,8 @@ Thumbs.db
 # Ruff
 .ruff_cache/
 
+# Database (persistent volume)
+data/
+
 # Environment
 .env
